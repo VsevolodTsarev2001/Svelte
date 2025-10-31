@@ -1,23 +1,31 @@
 <script>
-	import { goto, stores } from '@sapper/app';
-	import ListErrors from '../_components/ListErrors.svelte';
-	import { post } from '../node_modules/api.js';
+	import { goto, stores } from "@sapper/app";
+	import ListErrors from "../_components/ListErrors.svelte";
+	import { post } from "../node_modules/api.js";
 
 	const { session } = stores();
 
-	let username = '';
-	let name = '';
-	let password = '';
+	let username = "";
+	let name = "";
+	let firstName = "";
+	let lastName = "";
+	let password = "";
 	let errors = null;
 
 	async function submit(event) {
 		try {
-			const response = await post('users', { username, name, password });
+			const response = await post("users", {
+				username,
+				name,
+				firstName,
+				lastName,
+				password,
+			});
 
 			errors = null;
 
 			if (response && response.id) {
-				goto('/');
+				goto("/");
 			} else if (response && response.errors) {
 				errors = response.errors;
 			} else if (response && response.error) {
@@ -25,11 +33,17 @@
 			} else if (response && response.message) {
 				errors = { general: [response.message] };
 			} else {
-				errors = { general: ['Registration failed. Please try again.'] };
+				errors = {
+					general: ["Registration failed. Please try again."],
+				};
 			}
 		} catch (error) {
-			console.error('Registration error:', error);
-			errors = { general: ['Network error. Please check your connection and try again.'] };
+			console.error("Registration error:", error);
+			errors = {
+				general: [
+					"Network error. Please check your connection and try again.",
+				],
+			};
 		}
 	}
 </script>
@@ -48,24 +62,66 @@
 				</p>
 
 				{#if errors}
-					<div class="alert alert-danger" role="alert"><ListErrors {errors}/></div>
+					<div class="alert alert-danger" role="alert">
+						<ListErrors {errors} />
+					</div>
 				{/if}
 
 				<form on:submit|preventDefault={submit}>
 					<fieldset class="form-group">
-						<input class="form-control form-control-lg" type="text" required placeholder="Your username" 
-							bind:value={username}>
+						<input
+							class="form-control form-control-lg"
+							type="text"
+							required
+							placeholder="Your username"
+							bind:value={username}
+						/>
 					</fieldset>
 					<fieldset class="form-group">
-						<input class="form-control form-control-lg" type="text" required placeholder="name" 
-							bind:value={name}>
+						<input
+							class="form-control form-control-lg"
+							type="text"
+							required
+							placeholder="name"
+							bind:value={name}
+						/>
 					</fieldset>
 					<fieldset class="form-group">
-						<input class="form-control form-control-lg" type="password" required placeholder="Password" 
-							bind:value={password}>
-							{#if password.length > 1 && password.length < 6}<sub><div class="alert alert-danger">Password too short</div></sub>{/if}
+						<input
+							class="form-control form-control-lg"
+							type="text"
+							required
+							placeholder="firstName"
+							bind:value={firstName}
+						/>
 					</fieldset>
-					<button class="btn btn-lg btn-primary pull-xs-right" disabled={password.length < 6}>
+					<fieldset class="form-group">
+						<input
+							class="form-control form-control-lg"
+							type="text"
+							required
+							placeholder="lastName"
+							bind:value={lastName}
+						/>
+					</fieldset>
+					<fieldset class="form-group">
+						<input
+							class="form-control form-control-lg"
+							type="password"
+							required
+							placeholder="Password"
+							bind:value={password}
+						/>
+						{#if password.length > 1 && password.length < 6}<sub
+								><div class="alert alert-danger">
+									Password too short
+								</div></sub
+							>{/if}
+					</fieldset>
+					<button
+						class="btn btn-lg btn-primary pull-xs-right"
+						disabled={password.length < 6}
+					>
 						Sign up
 					</button>
 				</form>
